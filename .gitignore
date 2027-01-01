@@ -1,2 +1,4 @@
 __pycache__/
 /lead
+windows/*.exe
+windows/*.res
