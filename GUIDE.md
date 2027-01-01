@@ -4,7 +4,7 @@ Hazza Camera Fix takes the floaty feel out of the mouse camera in Where Winds Me
 
 **[Windows](#windows)** · **[Linux](#linux)** · **[Is it working?](#is-it-working)** · **[Make it feel right](#make-it-feel-right)**
 
-> **Read this before you start: it could get you banned.** It never touches the game's files or memory, but it does change your mouse movement, and nobody has said that's allowed. On Windows, the game can also see that a program is moving your mouse. Use it at your own risk.
+> **Read this before you start: anything like this can end in a ban.** I think it's highly unlikely, because it only changes your mouse movement, never the game's files or memory. But nobody has said it's allowed, and on Windows the game can see that a program is moving your mouse. Use it at your own risk.
 
 It only works with a mouse. Controllers aren't supported.
 

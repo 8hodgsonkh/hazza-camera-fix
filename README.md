@@ -8,7 +8,7 @@ I measured that by filming the game with the same recorded mouse movement played
 
 ## Read this first
 
-- **It could get you banned.** It doesn't touch the game's files or memory: it only changes your mouse movement before the game gets it. But I don't know what the game's anti-cheat thinks of that, and nobody has promised it's allowed. Use it at your own risk.
+- **Anything like this can end in a ban. I think it's highly unlikely, but I can't promise it.** It only changes your mouse movement before the game gets it, never the game's files or memory. But nobody has said it's allowed, and I don't know how the game's anti-cheat sees it. Use it at your own risk.
 - **On Windows, the game can tell a program is moving your mouse.** Windows marks those movements, and Hazza Camera Fix doesn't hide that.
 - **On Linux, it needs access to your mouse and keyboard.** The installer adds you to Linux's `input` group so it can read the mouse and the on/off key. Every program you run can then do the same, not just this one.
 
