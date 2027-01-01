@@ -58,7 +58,7 @@ def settings():
 class Desktop:
     """Talks to KDE: which window is active (front.js reports it), mouse settings, pop-ups."""
     def __init__(self):
-        self.front, self.lead, self.wake, self.popup = False, None, os.pipe(), 0
+        self.front, self.lead, self.wake = False, None, os.pipe()
         self.bus = Gio.bus_get_sync(Gio.BusType.SESSION)
         got = self.bus.call_sync('org.freedesktop.DBus', '/org/freedesktop/DBus', 'org.freedesktop.DBus', 'RequestName', GLib.Variant('(su)', ('org.hazza.Lead', 4)), None, 0, 5000, None)
         if got.unpack()[0] != 1:
@@ -107,15 +107,13 @@ class Desktop:
                 self.call(KWIN, base + new, props, 'Set', GLib.Variant('(ssv)', (iface, name, GLib.Variant(kind, mine[name]))))
         return not mine.get('pointerAccelerationProfileAdaptive')
 
-    def note(self, text, ms=1500):
-        def shown(bus, result):
-            try:
-                self.popup = bus.call_finish(result).unpack()[0]
-            except GLib.Error:
-                pass
-        # not waited for: a slow pop-up must never hold up the toggle key
+    def note(self, text):
+        """Shown like the volume pop-up, because KDE hides notifications while a full-screen game is open. Not waited for: it must never hold up the keys."""
+        self.bus.call('org.kde.plasmashell', '/org/kde/osdService', 'org.kde.osdService', 'showText', GLib.Variant('(ss)', ('input-mouse', text)), None, 0, 5000, None, None)
+
+    def warn(self, text):
         self.bus.call('org.freedesktop.Notifications', '/org/freedesktop/Notifications', 'org.freedesktop.Notifications', 'Notify', GLib.Variant(
-            '(susssasa{sv}i)', ('Hazza Lead', self.popup, 'input-mouse', text, '', [], {'transient': GLib.Variant('b', True)}, ms)), None, 0, 5000, None, shown)
+            '(susssasa{sv}i)', ('Hazza Lead', 0, 'input-mouse', text, '', [], {}, 0)), None, 0, 5000, None, None)
 
 
 def game_running():
@@ -184,7 +182,8 @@ def session(desk, s):
         if lead.stdout.readline().strip() != 'ready':
             say('could not take the mouse'); time.sleep(5); return
         if not flat:
-            desk.note('Turn off pointer acceleration for your mouse in System Settings, or this will feel wrong', 8000)
+            say('pointer acceleration is on for this mouse: turn it off in System Settings')
+            desk.warn('Turn off pointer acceleration for your mouse in System Settings, or this will feel wrong')
         keys = devices(lambda d: s['key'] in d.capabilities().get(e.EV_KEY, []))
         desk.lead = lead
         desk.watch(True)

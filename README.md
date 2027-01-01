@@ -12,71 +12,14 @@ I measured that by filming the game with the same recorded mouse movement played
 - **On Windows, the game can tell a program is moving your mouse.** Windows marks those movements, and Hazza Lead doesn't hide that.
 - **On Linux, it needs access to your mouse and keyboard.** The installer adds you to Linux's `input` group so it can read the mouse and the on/off key. Every program you run can then do the same, not just this one.
 
-## Windows
+## Get it
 
-> **Early version.** It works in the real game, but I could only test that on Linux (through Wine), not on real Windows yet. There the camera settled about 54 ms after the hand instead of 165 ms, and 65 ms when I copied how Windows 11 slows down mouse data. Tell me how it goes.
+**[Follow the setup guide](GUIDE.md)**, for [Windows](GUIDE.md#windows) and [Linux](GUIDE.md#linux). It takes a few minutes.
 
-There's nothing to install and no driver.
+- **Windows 10 and 11:** one small program, no driver. It's an early version: it works in the real game, but I could only test that on Linux (through Wine), not on real Windows yet. There the camera settled about 54 ms after the hand instead of 165 ms, and 65 ms when I copied how Windows 11 slows down mouse data. Those numbers include the delay of the game and the screen.
+- **Linux:** KDE Plasma on Wayland. I use it on CachyOS. It also installs on Fedora, Ubuntu and Debian.
 
-1. Put `hazza-lead.exe` in a folder of its own and start it. Windows asks for administrator rights, because the game runs as administrator too.
-2. Right-click its icon by the clock and pick your **mouse DPI**.
-3. In Windows' mouse settings, turn **Enhance pointer precision off**.
-4. Start the game.
-
-Windows may warn you that it doesn't know this program. It's new and not signed. If you'd rather not trust my file, build it yourself with [`windows/build.sh`](windows/build.sh).
-
-Press **Pause** in game to switch it on or off. It rests whenever the cursor is showing, so your mouse is normal in menus. To get rid of it, quit it and delete the folder.
-
-If it doesn't work, open an issue and add the `hazza-lead.log` file from that folder.
-
-## Linux
-
-You need KDE Plasma on Wayland. The installer knows Arch/CachyOS, Fedora and Debian/Ubuntu packages, but I've only used it on CachyOS.
-
-```bash
-git clone https://github.com/8hodgsonkh/hazza-lead
-cd hazza-lead
-./install.sh
-```
-
-1. Restart your PC if it tells you to.
-2. Open `~/.config/hazza-lead.conf` and set `dpi` to your mouse's DPI.
-3. In System Settings, under Mouse, turn **pointer acceleration off**.
-4. Start the game and move your mouse.
-
-It starts by itself with the game and hands your mouse back when the game closes.
-
-### Using it
-
-Press **Pause** in game to switch it on or off. It only works while the game is the active window, and it rests while a menu is open.
-
-| Setting | What it does |
-|---|---|
-| `strength` | `gentle`, `medium` or `strong`. If the camera feels jittery, try `gentle` |
-| `dpi` | your mouse's DPI |
-| `toggle_key` | the on/off key, if you don't have Pause or want another one |
-| `start_on` | whether it's on when the game starts |
-| `mouse` | leave on `auto` unless it picks the wrong mouse |
-
-Settings are read when the game starts.
-
-### If something's wrong
-
-See what it's doing:
-
-```bash
-journalctl --user -u hazza-lead -f
-```
-
-- **"no mouse found":** restart your PC, so your new mouse access counts.
-- **"could not take the mouse":** another mouse program (like input-remapper) is already holding it. Close that one first.
-- **Get your mouse back right now:** `systemctl --user stop hazza-lead`
-
-### Remove it
-
-```bash
-./uninstall.sh
-```
+Press **Pause** in game to switch it on or off. It rests whenever a menu or the cursor is showing.
 
 ## How it works
 
