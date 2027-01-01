@@ -2,6 +2,8 @@
 
 **Takes the floaty feel out of the camera in Where Winds Meet. For Linux with KDE Plasma, and an early version for Windows 10 and 11.**
 
+### [Download for Windows](https://github.com/8hodgsonkh/hazza-camera-fix/releases/latest) · [Windows setup](GUIDE.md#windows) · [Linux setup](GUIDE.md#linux)
+
 The game puts your camera on a spring, so it trails behind your hand. On a quick flick, the spring adds about 130 ms before the camera settles. With Hazza Camera Fix it adds about 26 ms.
 
 I measured that by filming the game with the same recorded mouse movement played back with and without the fix. It's one PC and one mouse, so your numbers may differ a bit.
