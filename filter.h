@@ -1,4 +1,4 @@
-/* The maths of Hazza Lead, shared by the Linux and the Windows version. Everything is in mouse counts and milliseconds.
+/* The maths of Hazza Camera Fix, shared by the Linux and the Windows version. Everything is in mouse counts and milliseconds.
  *
  * Where Winds Meet moves its camera like a spring (critically damped, time constant about 29.5 ms), so the picture trails behind your hand.
  * A spring like that can be undone: send each movement harder at first, then take the surplus back. The total is always exactly what your hand did. */

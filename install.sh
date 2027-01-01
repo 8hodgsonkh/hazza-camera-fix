@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
-# Installs Hazza Lead for the user who runs it. Asks for your password only for packages and mouse access.
+# Installs Hazza Camera Fix for the user who runs it. Asks for your password only for packages and mouse access.
 set -euo pipefail
 cd "$(dirname "$(readlink -f "$0")")"
-app="$HOME/.local/share/hazza-lead"; conf="${XDG_CONFIG_HOME:-$HOME/.config}"; units="$conf/systemd/user"
+app="$HOME/.local/share/hazza-camera-fix"; conf="${XDG_CONFIG_HOME:-$HOME/.config}"; units="$conf/systemd/user"
 
 [ "$(id -u)" != 0 ] || { echo "Run this as your normal user, without sudo."; exit 1; }
 command -v kwin_wayland >/dev/null || { echo "This needs KDE Plasma (Wayland), and I can't find it on this PC."; exit 1; }
@@ -22,9 +22,9 @@ echo "Building..."
 mkdir -p "$app" "$units"
 gcc -O2 -Wall -o "$app/lead.new" lead.c $(pkg-config --cflags --libs libevdev) -lm
 mv "$app/lead.new" "$app/lead"
-install -m 644 hazza_lead.py front.js "$app/"
-install -m 644 hazza-lead.service "$units/"
-[ -e "$conf/hazza-lead.conf" ] || install -m 644 hazza-lead.conf "$conf/"
+install -m 644 hazza_camera_fix.py front.js "$app/"
+install -m 644 hazza-camera-fix.service "$units/"
+[ -e "$conf/hazza-camera-fix.conf" ] || install -m 644 hazza-camera-fix.conf "$conf/"
 
 relog=
 if ! id -nG "$USER" | grep -qw input; then
@@ -33,16 +33,16 @@ if ! id -nG "$USER" | grep -qw input; then
 fi
 id -nG | grep -qw input || relog=1
 if [ ! -w /dev/uinput ] || [ -n "$relog" ]; then
-    echo 'KERNEL=="uinput", GROUP="input", MODE="0660", OPTIONS+="static_node=uinput"' | sudo tee /etc/udev/rules.d/85-hazza-lead.rules >/dev/null
-    echo uinput | sudo tee /etc/modules-load.d/hazza-lead.conf >/dev/null
+    echo 'KERNEL=="uinput", GROUP="input", MODE="0660", OPTIONS+="static_node=uinput"' | sudo tee /etc/udev/rules.d/85-hazza-camera-fix.rules >/dev/null
+    echo uinput | sudo tee /etc/modules-load.d/hazza-camera-fix.conf >/dev/null
     sudo modprobe uinput
     sudo udevadm control --reload
     sudo udevadm trigger --name-match=uinput || true
 fi
 
 systemctl --user daemon-reload
-systemctl --user enable hazza-lead.service
+systemctl --user enable hazza-camera-fix.service
 echo
 if [ -n "$relog" ]; then echo "Done. RESTART YOUR PC once, then just start the game."
-else systemctl --user restart hazza-lead.service; echo "Done. Just start the game."; fi
-echo "Set your mouse's DPI in $conf/hazza-lead.conf. The Pause key switches the fix on and off in game."
+else systemctl --user restart hazza-camera-fix.service; echo "Done. Just start the game."; fi
+echo "Set your mouse's DPI in $conf/hazza-camera-fix.conf. The Pause key switches the fix on and off in game."

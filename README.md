@@ -1,15 +1,15 @@
-# Hazza Lead
+# Hazza Camera Fix
 
 **Takes the floaty feel out of the camera in Where Winds Meet. For Linux with KDE Plasma, and an early version for Windows 10 and 11.**
 
-The game puts your camera on a spring, so it trails behind your hand. On a quick flick, the spring adds about 130 ms before the camera settles. With Hazza Lead it adds about 26 ms.
+The game puts your camera on a spring, so it trails behind your hand. On a quick flick, the spring adds about 130 ms before the camera settles. With Hazza Camera Fix it adds about 26 ms.
 
 I measured that by filming the game with the same recorded mouse movement played back with and without the fix. It's one PC and one mouse, so your numbers may differ a bit.
 
 ## Read this first
 
 - **It could get you banned.** It doesn't touch the game's files or memory: it only changes your mouse movement before the game gets it. But I don't know what the game's anti-cheat thinks of that, and nobody has promised it's allowed. Use it at your own risk.
-- **On Windows, the game can tell a program is moving your mouse.** Windows marks those movements, and Hazza Lead doesn't hide that.
+- **On Windows, the game can tell a program is moving your mouse.** Windows marks those movements, and Hazza Camera Fix doesn't hide that.
 - **On Linux, it needs access to your mouse and keyboard.** The installer adds you to Linux's `input` group so it can read the mouse and the on/off key. Every program you run can then do the same, not just this one.
 
 ## Get it
@@ -27,10 +27,10 @@ The camera behaves like a critically damped spring with a time constant of about
 
 - [`filter.h`](filter.h) is the maths, the same on Linux and Windows.
 - [`lead.c`](lead.c) sits between your mouse and the desktop on Linux.
-- [`hazza_lead.py`](hazza_lead.py) waits for the game, finds your mouse and handles the on/off key.
+- [`hazza_camera_fix.py`](hazza_camera_fix.py) waits for the game, finds your mouse and handles the on/off key.
 - [`front.js`](front.js) runs inside KDE and says when the game is the active window.
 
-On Windows your mouse goes to the game untouched, and [`hazza-lead.c`](windows/hazza-lead.c) adds the extra push on top as small movements of its own. Windows 11 only tells background programs about your mouse every 8 ms, so there it uses a slightly softer setting.
+On Windows your mouse goes to the game untouched, and [`hazza-camera-fix.c`](windows/hazza-camera-fix.c) adds the extra push on top as small movements of its own. Windows 11 only tells background programs about your mouse every 8 ms, so there it uses a slightly softer setting.
 
 It doesn't do anything for controllers.
 

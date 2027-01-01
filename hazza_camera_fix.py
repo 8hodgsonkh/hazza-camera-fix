@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""Hazza Lead: takes the floaty feel out of Where Winds Meet's camera by adjusting your mouse movement before the game gets it.
+"""Hazza Camera Fix: takes the floaty feel out of Where Winds Meet's camera by adjusting your mouse movement before the game gets it.
 
 Waits for the game, then puts ./lead between your mouse and KDE. It only acts while the game is the active window.
 The toggle key (Pause by default) switches it on and off. When the game closes, or this stops, your mouse is handed straight back.
-Settings: ~/.config/hazza-lead.conf"""
+Settings: ~/.config/hazza-camera-fix.conf"""
 import glob, os, select, signal, subprocess, sys, threading, time
 
 import evdev
@@ -11,14 +11,14 @@ from evdev import ecodes as e
 from gi.repository import Gio, GLib
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-CONF = os.path.join(os.environ.get('XDG_CONFIG_HOME') or os.path.expanduser('~/.config'), 'hazza-lead.conf')
-GAME = os.environ.get('HAZZA_LEAD_GAME', 'wwm.exe')
+CONF = os.path.join(os.environ.get('XDG_CONFIG_HOME') or os.path.expanduser('~/.config'), 'hazza-camera-fix.conf')
+GAME = os.environ.get('HAZZA_CAMERA_FIX_GAME', 'wwm.exe')
 DEFAULTS = {'strength': 'medium', 'toggle_key': 'PAUSE', 'start_on': 'yes', 'mouse': 'auto', 'dpi': '1600'}
 # camera time constant, how fast the strong and the mild lead settle, how long the push is spread over (all ms)
 STRENGTH = {'gentle': (28, 14, 20, 4), 'medium': (28, 9, 16, 4), 'strong': (28, 7, 12, 3)}
 SPEEDS, TUNED_AT_DPI = (.3, 3), 1800    # hand speeds (counts per ms) between which it goes from mild to strong, and the DPI they were tuned at
-KWIN, SCRIPT = 'org.kde.KWin', 'hazza-lead'
-XML = '<node><interface name="org.hazza.Lead"><method name="Front"><arg type="b" direction="in"/></method><method name="Cursor"/></interface></node>'
+KWIN, SCRIPT = 'org.kde.KWin', 'hazza-camera-fix'
+XML = '<node><interface name="org.hazza.CameraFix"><method name="Front"><arg type="b" direction="in"/></method><method name="Cursor"/></interface></node>'
 
 
 def say(*a):
@@ -60,9 +60,9 @@ class Desktop:
     def __init__(self):
         self.front, self.lead, self.wake = False, None, os.pipe()
         self.bus = Gio.bus_get_sync(Gio.BusType.SESSION)
-        got = self.bus.call_sync('org.freedesktop.DBus', '/org/freedesktop/DBus', 'org.freedesktop.DBus', 'RequestName', GLib.Variant('(su)', ('org.hazza.Lead', 4)), None, 0, 5000, None)
+        got = self.bus.call_sync('org.freedesktop.DBus', '/org/freedesktop/DBus', 'org.freedesktop.DBus', 'RequestName', GLib.Variant('(su)', ('org.hazza.CameraFix', 4)), None, 0, 5000, None)
         if got.unpack()[0] != 1:
-            sys.exit('Hazza Lead is already running')
+            sys.exit('Hazza Camera Fix is already running')
         self.bus.register_object('/', Gio.DBusNodeInfo.new_for_xml(XML).interfaces[0], self.called, None, None)
         threading.Thread(target=GLib.MainLoop().run, daemon=True).start()
 
@@ -113,7 +113,7 @@ class Desktop:
 
     def warn(self, text):
         self.bus.call('org.freedesktop.Notifications', '/org/freedesktop/Notifications', 'org.freedesktop.Notifications', 'Notify', GLib.Variant(
-            '(susssasa{sv}i)', ('Hazza Lead', 0, 'input-mouse', text, '', [], {}, 0)), None, 0, 5000, None, None)
+            '(susssasa{sv}i)', ('Hazza Camera Fix', 0, 'input-mouse', text, '', [], {}, 0)), None, 0, 5000, None, None)
 
 
 def game_running():
@@ -133,7 +133,7 @@ def devices(wanted):
             d = evdev.InputDevice(p)
         except OSError:
             continue
-        found.append(d) if 'hazza-lead' not in d.name and wanted(d) else d.close()
+        found.append(d) if 'hazza-camera-fix' not in d.name and wanted(d) else d.close()
     return found
 
 

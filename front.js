@@ -1,7 +1,7 @@
-// Runs inside KWin. Tells hazza_lead.py whether the game is the active window and, while it is, that the cursor moved
+// Runs inside KWin. Tells hazza_camera_fix.py whether the game is the active window and, while it is, that the cursor moved
 // (the game holds the cursor still while you steer the camera, so a moving cursor means a menu is open).
 var game = false, sent = 0;
-function tell(what, value) { value === undefined ? callDBus("org.hazza.Lead", "/", "org.hazza.Lead", what) : callDBus("org.hazza.Lead", "/", "org.hazza.Lead", what, value); }
+function tell(what, value) { value === undefined ? callDBus("org.hazza.CameraFix", "/", "org.hazza.CameraFix", what) : callDBus("org.hazza.CameraFix", "/", "org.hazza.CameraFix", what, value); }
 function isGame(w) {
     if (!w) return false;
     var c = String(w.resourceClass).toLowerCase();

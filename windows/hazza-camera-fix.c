@@ -1,10 +1,10 @@
-/* Hazza Lead for Windows: takes the floaty feel out of Where Winds Meet's camera.
+/* Hazza Camera Fix for Windows: takes the floaty feel out of Where Winds Meet's camera.
  *
  * Your mouse goes to the game untouched. This program watches it the normal Windows way (raw input) and adds the extra push, and takes it back again,
  * as movements of its own (SendInput). So there is no driver, and nothing in the game's files or memory is read or changed.
  * Windows marks those movements as coming from a program, and this doesn't hide that.
  *
- * It only acts while the game is the active window and the cursor is hidden, so never in menus. Settings: hazza-lead.ini, next to the exe. */
+ * It only acts while the game is the active window and the cursor is hidden, so never in menus. Settings: hazza-camera-fix.ini, next to the exe. */
 #define _WIN32_WINNT 0x0A00
 #ifndef UNICODE
 #define UNICODE
@@ -21,7 +21,7 @@
 
 #include "../filter.h"
 
-#define APP L"Hazza Lead"
+#define APP L"Hazza Camera Fix"
 #define OURS 0x484C4541    /* written on our own movements so we don't react to them */
 #define SPRING 28          /* ms, the camera's time constant as used by the filter */
 #define TUNED_AT_DPI 1800. /* the speeds below (counts per ms) were tuned at this DPI */
@@ -41,7 +41,7 @@ static const struct { const wchar_t *name; UINT vk; } keys[] = {
     {L"PAGEUP", VK_PRIOR}, {L"PAGEDOWN", VK_NEXT}, {L"NUMLOCK", VK_NUMLOCK}, {L"CAPSLOCK", VK_CAPITAL}};
 
 static const wchar_t *game = L"wwm.exe";
-static wchar_t ini[MAX_PATH], toggle_name[32];
+static wchar_t ini[MAX_PATH + 32], toggle_name[32];
 static int strength = 1, dpi = 1600;
 static UINT toggle_key;
 static bool enabled = true, sounds = true, no_icon, fake_lumps;
@@ -83,8 +83,8 @@ static void note(const char *format, ...) {
 /* ---- settings ---- */
 
 static const char default_ini[] =
-    "; Hazza Lead settings. Save this file, then quit Hazza Lead (right-click its icon by the clock) and start it again.\r\n"
-    "[hazza-lead]\r\n"
+    "; Hazza Camera Fix settings. Save this file, then quit Hazza Camera Fix (right-click its icon by the clock) and start it again.\r\n"
+    "[hazza-camera-fix]\r\n"
     "\r\n"
     "; How hard the camera smoothing is cancelled: gentle, medium or strong\r\n"
     "strength=medium\r\n"
@@ -103,7 +103,7 @@ static const char default_ini[] =
 
 static bool yes(const wchar_t *name) {
     wchar_t v[16];
-    GetPrivateProfileStringW(L"hazza-lead", name, L"yes", v, 16, ini);
+    GetPrivateProfileStringW(L"hazza-camera-fix", name, L"yes", v, 16, ini);
     return !_wcsicmp(v, L"yes") || !_wcsicmp(v, L"on") || !_wcsicmp(v, L"true") || !wcscmp(v, L"1");
 }
 
@@ -113,13 +113,13 @@ static void load_settings(void) {
         if (f) { fputs(default_ini, f); fclose(f); }
     }
     wchar_t v[32], bad[200] = L"";
-    GetPrivateProfileStringW(L"hazza-lead", L"strength", L"medium", v, 32, ini);
+    GetPrivateProfileStringW(L"hazza-camera-fix", L"strength", L"medium", v, 32, ini);
     strength = -1;
     for (int i = 0; i < 3; i++) if (!_wcsicmp(v, strengths[i])) strength = i;
     if (strength < 0) { strength = 1; swprintf(bad, 200, L"strength should be gentle, medium or strong, not \"%ls\". Using medium.", v); }
-    dpi = GetPrivateProfileIntW(L"hazza-lead", L"dpi", 1600, ini);
+    dpi = GetPrivateProfileIntW(L"hazza-camera-fix", L"dpi", 1600, ini);
     if (dpi < 100 || dpi > 32000) { swprintf(bad, 200, L"dpi should be a number from 100 to 32000. Using 1600."); dpi = 1600; }
-    GetPrivateProfileStringW(L"hazza-lead", L"toggle_key", L"PAUSE", toggle_name, 32, ini);
+    GetPrivateProfileStringW(L"hazza-camera-fix", L"toggle_key", L"PAUSE", toggle_name, 32, ini);
     _wcsupr(toggle_name);
     for (size_t i = 0; i < ARRAYSIZE(keys); i++) if (!wcscmp(toggle_name, keys[i].name)) toggle_key = keys[i].vk;
     int f = toggle_name[0] == 'F' ? _wtoi(toggle_name + 1) : 0;
@@ -134,7 +134,7 @@ static void load_settings(void) {
     if (bad[0]) MessageBoxW(NULL, bad, APP, MB_ICONWARNING);
 }
 
-static void save(const wchar_t *name, const wchar_t *value) { WritePrivateProfileStringW(L"hazza-lead", name, value, ini); }
+static void save(const wchar_t *name, const wchar_t *value) { WritePrivateProfileStringW(L"hazza-camera-fix", name, value, ini); }
 
 /* ---- the icon by the clock ---- */
 
@@ -142,7 +142,7 @@ static void tray(DWORD what, const wchar_t *balloon) {
     if (no_icon) return;
     NOTIFYICONDATAW n = {.cbSize = sizeof n, .hWnd = window, .uID = 1, .uFlags = NIF_MESSAGE | NIF_ICON | NIF_TIP, .uCallbackMessage = WM_TRAY};
     n.hIcon = enabled ? icon_on : icon_off;
-    swprintf(n.szTip, ARRAYSIZE(n.szTip), L"Hazza Lead: %ls", !enabled ? L"off" : in_front ? L"on" : L"on, waiting for the game");
+    swprintf(n.szTip, ARRAYSIZE(n.szTip), L"Hazza Camera Fix: %ls", !enabled ? L"off" : in_front ? L"on" : L"on, waiting for the game");
     if (balloon) {
         n.uFlags |= NIF_INFO;
         wcscpy(n.szInfoTitle, APP);
@@ -328,7 +328,7 @@ static void self_test(void) {
     wchar_t t[200];
     if (good) swprintf(t, 200, L"Ready. Start the game, and press %ls in it to switch the camera fix on or off.", toggle_name);
     else if (check_got[0]) swprintf(t, 200, L"Windows changes the movements this sends, so the camera will feel wrong. Turn off \"Enhance pointer precision\" in your mouse settings.");
-    else swprintf(t, 200, L"Windows doesn't pass on the movements this sends, so it can't work here. Details are in hazza-lead.log.");
+    else swprintf(t, 200, L"Windows doesn't pass on the movements this sends, so it can't work here. Details are in hazza-camera-fix.log.");
     tray(NIM_MODIFY, t);
 }
 
@@ -368,7 +368,7 @@ static void log_windows_version(void) {
     RegGetValueW(HKEY_LOCAL_MACHINE, L"SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion", L"CurrentBuildNumber", RRF_RT_REG_SZ, NULL, build, &size);
     lumps = _wtoi(build) >= 22000; /* Windows 11: expect lumps until the mouse shows otherwise */
     lump_score = lumps ? 20 : -20;
-    note("Hazza Lead 1.0, Windows build %ls, %ls, %d DPI, toggle key %ls", build, strengths[strength], dpi, toggle_name);
+    note("Hazza Camera Fix 1.0, Windows build %ls, %ls, %d DPI, toggle key %ls", build, strengths[strength], dpi, toggle_name);
 }
 
 int WINAPI wWinMain(HINSTANCE me, HINSTANCE, PWSTR, int) {
@@ -378,14 +378,14 @@ int WINAPI wWinMain(HINSTANCE me, HINSTANCE, PWSTR, int) {
         else if (!wcscmp(__wargv[i], L"--no-acceleration")) SystemParametersInfoW(SPI_SETMOUSE, 0, (int[3]){0}, 0);
         else if (!wcscmp(__wargv[i], L"--game") && i + 1 < __argc) game = __wargv[++i];
     }
-    CreateMutexW(NULL, FALSE, L"Local\\HazzaLead");
-    if (GetLastError() == ERROR_ALREADY_EXISTS) { MessageBoxW(NULL, L"Hazza Lead is already running. Look for its icon by the clock.", APP, MB_ICONINFORMATION); return 0; }
+    CreateMutexW(NULL, FALSE, L"Local\\HazzaCameraFix");
+    if (GetLastError() == ERROR_ALREADY_EXISTS) { MessageBoxW(NULL, L"Hazza Camera Fix is already running. Look for its icon by the clock.", APP, MB_ICONINFORMATION); return 0; }
 
-    wchar_t path[MAX_PATH];
+    wchar_t path[MAX_PATH + 32];
     GetModuleFileNameW(NULL, path, MAX_PATH - 8);
     wcscpy(wcsrchr(path, '\\') + 1, L"");
-    swprintf(ini, MAX_PATH, L"%.240lshazza-lead.ini", path);
-    wcscat(path, L"hazza-lead.log");
+    swprintf(ini, ARRAYSIZE(ini), L"%lshazza-camera-fix.ini", path);
+    wcscat(path, L"hazza-camera-fix.log");
     logfile = _wfopen(path, L"w");
     load_settings();
     log_windows_version();
@@ -400,16 +400,16 @@ int WINAPI wWinMain(HINSTANCE me, HINSTANCE, PWSTR, int) {
 
     icon_on = LoadIconW(me, MAKEINTRESOURCEW(1));
     icon_off = LoadIconW(me, MAKEINTRESOURCEW(2));
-    WNDCLASSW c = {.lpfnWndProc = on_message, .hInstance = me, .lpszClassName = L"HazzaLead", .hIcon = icon_on};
+    WNDCLASSW c = {.lpfnWndProc = on_message, .hInstance = me, .lpszClassName = L"HazzaCameraFix", .hIcon = icon_on};
     RegisterClassW(&c);
     taskbar_created = RegisterWindowMessageW(L"TaskbarCreated");
-    window = CreateWindowW(L"HazzaLead", APP, WS_OVERLAPPED, 0, 0, 0, 0, NULL, NULL, me, NULL); /* never shown */
+    window = CreateWindowW(L"HazzaCameraFix", APP, WS_OVERLAPPED, 0, 0, 0, 0, NULL, NULL, me, NULL); /* never shown */
     ChangeWindowMessageFilterEx(window, WM_TRAY, MSGFLT_ALLOW, NULL); /* we run as administrator, Explorer doesn't */
     ChangeWindowMessageFilterEx(window, taskbar_created, MSGFLT_ALLOW, NULL);
     RAWINPUTDEVICE mouse = {1, 2, RIDEV_INPUTSINK, window};
     if (!window || !RegisterRawInputDevices(&mouse, 1, sizeof mouse)) {
         note("can't read the mouse (error %lu)", GetLastError());
-        MessageBoxW(NULL, L"Hazza Lead can't read your mouse.", APP, MB_ICONERROR);
+        MessageBoxW(NULL, L"Hazza Camera Fix can't read your mouse.", APP, MB_ICONERROR);
         return 1;
     }
     tray(NIM_ADD, NULL);

@@ -1,10 +1,10 @@
 [Unit]
-Description=Hazza Lead: camera fix for Where Winds Meet
+Description=Hazza Camera Fix for Where Winds Meet
 PartOf=graphical-session.target
 After=graphical-session.target
 
 [Service]
-ExecStart=/usr/bin/python3 -u %h/.local/share/hazza-lead/hazza_lead.py
+ExecStart=/usr/bin/python3 -u %h/.local/share/hazza-camera-fix/hazza_camera_fix.py
 Restart=on-failure
 RestartSec=10
 KillMode=mixed

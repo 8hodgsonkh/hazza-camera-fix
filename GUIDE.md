@@ -1,6 +1,6 @@
-# Hazza Lead setup guide
+# Hazza Camera Fix setup guide
 
-Hazza Lead takes the floaty feel out of the mouse camera in Where Winds Meet. Setting it up takes a few minutes.
+Hazza Camera Fix takes the floaty feel out of the mouse camera in Where Winds Meet. Setting it up takes a few minutes.
 
 **[Windows](#windows)** · **[Linux](#linux)** · **[Is it working?](#is-it-working)** · **[Make it feel right](#make-it-feel-right)**
 
@@ -14,8 +14,8 @@ For Windows 10 and 11. This is an early version: it works in the real game, but 
 
 ### 1. Download it
 
-1. Go to the [latest release](https://github.com/8hodgsonkh/hazza-lead/releases/latest) and download **hazza-lead.exe**.
-2. Make a new folder for it, for example `Hazza Lead` in your Documents, and move the file there. It keeps its settings next to itself.
+1. Go to the [latest release](https://github.com/8hodgsonkh/hazza-camera-fix/releases/latest) and download **hazza-camera-fix.exe**.
+2. Make a new folder for it, for example `Hazza Camera Fix` in your Documents, and move the file there. It keeps its settings next to itself.
 
 ### 2. Turn off mouse acceleration
 
@@ -23,11 +23,11 @@ For Windows 10 and 11. This is an early version: it works in the real game, but 
 2. Open the **Pointer Options** tab.
 3. Untick **Enhance pointer precision** and click **OK**.
 
-Don't skip this one. With it on, Windows changes the small movements Hazza Lead sends, and the camera will feel wrong.
+Don't skip this one. With it on, Windows changes the small movements Hazza Camera Fix sends, and the camera will feel wrong.
 
 ### 3. Start it
 
-1. Double-click **hazza-lead.exe**.
+1. Double-click **hazza-camera-fix.exe**.
 2. If you see "Windows protected your PC", click **More info**, then **Run anyway**. Windows shows this because the program is new and not signed.
 3. Windows asks if the app may make changes. Click **Yes**. It needs administrator rights because the game runs with them too.
 
@@ -36,7 +36,7 @@ You should now see a message that says **Ready**, and a small mouse icon by the 
 ### 4. Set your DPI
 
 1. Click the icon by the clock.
-2. Open **Mouse DPI** and pick yours. If it isn't listed, pick **Another number...**, change the `dpi=` line, save the file, then quit Hazza Lead and start it again.
+2. Open **Mouse DPI** and pick yours. If it isn't listed, pick **Another number...**, change the `dpi=` line, save the file, then quit Hazza Camera Fix and start it again.
 
 Don't know your DPI? Your mouse's own software shows it. Until you find out, leave it on 1600: a wrong number mostly affects small, careful aiming.
 
@@ -51,13 +51,13 @@ It doesn't start with Windows, so open it each time you want it. Before or after
 | What you see | What to do |
 |---|---|
 | "Smart App Control blocked an app" | Windows has no way to allow just one app here. I wouldn't turn that protection off just for this |
-| A message about **Enhance pointer precision** | Do [step 2](#2-turn-off-mouse-acceleration) again, then restart Hazza Lead. Some mouse software turns it back on |
-| No beep when you press Pause in the game | Another program may be using that key. Change `toggle_key` in the settings file, for example to `F9`, and restart Hazza Lead. Still nothing? Then it may not recognise your game: open an issue and add `hazza-lead.log` |
+| A message about **Enhance pointer precision** | Do [step 2](#2-turn-off-mouse-acceleration) again, then restart Hazza Camera Fix. Some mouse software turns it back on |
+| No beep when you press Pause in the game | Another program may be using that key. Change `toggle_key` in the settings file, for example to `F9`, and restart Hazza Camera Fix. Still nothing? Then it may not recognise your game: open an issue and add `hazza-camera-fix.log` |
 | Your antivirus complains | Don't switch it off for this. You can read the code and [build it yourself](windows/build.sh) |
 
-`hazza-lead.log` is in the same folder as the program.
+`hazza-camera-fix.log` is in the same folder as the program.
 
-**Update it:** click the icon, pick **Quit**, and replace the old `hazza-lead.exe` with the new one.
+**Update it:** click the icon, pick **Quit**, and replace the old `hazza-camera-fix.exe` with the new one.
 
 **Remove it:** click the icon, pick **Quit**, and delete the folder. Turn Enhance pointer precision back on if you liked it.
 
@@ -79,8 +79,8 @@ You need **KDE Plasma on Wayland**. To check, open **System Settings** and go to
 Open **Konsole** and paste this:
 
 ```bash
-git clone https://github.com/8hodgsonkh/hazza-lead
-cd hazza-lead
+git clone https://github.com/8hodgsonkh/hazza-camera-fix
+cd hazza-camera-fix
 ./install.sh
 ```
 
@@ -103,7 +103,7 @@ Do this if the installer tells you to. Your mouse access only counts after a res
 Open the settings file:
 
 ```bash
-xdg-open ~/.config/hazza-lead.conf
+xdg-open ~/.config/hazza-camera-fix.conf
 ```
 
 Change the number after `dpi =` to your mouse's DPI and save. Don't know it? Leave it on 1600 for now: a wrong number mostly affects small, careful aiming.
@@ -119,7 +119,7 @@ From now on it starts with the game by itself, and hands your mouse back when th
 Start the game, then run this to see what it's doing. It should say **game found, ready**:
 
 ```bash
-journalctl --user -u hazza-lead -n 20
+journalctl --user -u hazza-camera-fix -n 20
 ```
 
 | What you see | What to do |
@@ -127,9 +127,9 @@ journalctl --user -u hazza-lead -n 20
 | "no mouse found" | Restart your PC, so your mouse access counts |
 | "could not take the mouse" | Another mouse program, like input-remapper, is holding it. Close that one first |
 | It picked the wrong mouse | Put your mouse's ID from `lsusb` after `mouse =` in the settings file, like `046d:c08b` |
-| You want your mouse back right now | Run `systemctl --user stop hazza-lead` |
+| You want your mouse back right now | Run `systemctl --user stop hazza-camera-fix` |
 
-**Update it:** open Konsole in the `hazza-lead` folder and run `git pull`, then `./install.sh`. Your settings stay.
+**Update it:** open Konsole in the `hazza-camera-fix` folder and run `git pull`, then `./install.sh`. Your settings stay.
 
 **Remove it:** run `./uninstall.sh` in the same folder. It also tells you how to take back the mouse and keyboard access.
 
@@ -163,4 +163,4 @@ No Pause key? Change `toggle_key` in the settings file, for example to `F9`.
 
 ## Still stuck?
 
-[Open an issue](https://github.com/8hodgsonkh/hazza-lead/issues) and say which system you're on and what happens. On Windows, add `hazza-lead.log`. On Linux, add what the `journalctl` command above shows.
+[Open an issue](https://github.com/8hodgsonkh/hazza-camera-fix/issues) and say which system you're on and what happens. On Windows, add `hazza-camera-fix.log`. On Linux, add what the `journalctl` command above shows.

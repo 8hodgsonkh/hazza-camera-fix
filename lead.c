@@ -102,8 +102,8 @@ int main(int argc, char **argv) {
     struct libevdev *dev;
     struct libevdev_uinput *out;
     if (fd < 0 || libevdev_new_from_fd(fd, &dev) < 0) return perror(argv[1]), 1;
-    char name[256];
-    snprintf(name, sizeof name, "%.200s (hazza-lead)", libevdev_get_name(dev));
+    char name[80]; /* the kernel cuts names at 80, and the end must survive: hazza_camera_fix.py looks for it */
+    snprintf(name, sizeof name, "%.58s (hazza-camera-fix)", libevdev_get_name(dev));
     libevdev_set_name(dev, name);
     if (libevdev_uinput_create_from_device(dev, LIBEVDEV_UINPUT_OPEN_MANAGED, &out) < 0) return fprintf(stderr, "can't create the virtual mouse: no access to /dev/uinput\n"), 1;
     signal(SIGTERM, on_signal); signal(SIGINT, on_signal);
